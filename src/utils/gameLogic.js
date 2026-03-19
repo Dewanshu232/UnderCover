@@ -19,23 +19,21 @@ export function selectWordPair(category) {
 export function assignRoles(playerNames, config, wordPair) {
   const { numUndercover, hasMrWhite } = config
   const shuffledNames = shuffle(playerNames)
-  let assignIdx = 0
 
-  return shuffledNames.map((name, i) => {
-    let role, word
-    if (hasMrWhite && assignIdx === 0) {
-      role = 'mrWhite'
-      word = ''
-    } else if (assignIdx >= (hasMrWhite ? 1 : 0) && assignIdx < (hasMrWhite ? 1 : 0) + numUndercover) {
-      role = 'undercover'
-      word = wordPair.undercover
-    } else {
-      role = 'civilian'
-      word = wordPair.civilian
-    }
-    assignIdx++
-    return { id: i, name, role, word, isEliminated: false, hasSeenWord: false }
-  })
+  const roles = []
+  if (hasMrWhite) roles.push({ role: 'mrWhite', word: '' })
+  for (let i = 0; i < numUndercover; i++) roles.push({ role: 'undercover', word: wordPair.undercover })
+  while (roles.length < shuffledNames.length) roles.push({ role: 'civilian', word: wordPair.civilian })
+  const shuffledRoles = shuffle(roles)
+
+  return shuffledNames.map((name, i) => ({
+    id: i,
+    name,
+    role: shuffledRoles[i].role,
+    word: shuffledRoles[i].word,
+    isEliminated: false,
+    hasSeenWord: false,
+  }))
 }
 
 export function buildTurnOrder(players) {
